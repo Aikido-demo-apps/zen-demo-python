@@ -21,7 +21,7 @@ class Helpers:
     def make_http_request(url_string):
         """Make a HTTP GET request using requests library"""
         response = requests.get(url_string, timeout=10)
-        return response.text, response.status_code
+        return response.content, response.status_code
 
 
     @staticmethod
@@ -37,8 +37,7 @@ class Helpers:
         import re
         # Replace the port in the URL
         url_with_port = re.sub(r':\d+', f':{port}', url_string)
-        response = requests.get(url_with_port, timeout=10)
-        return response.text, response.status_code
+        return Helpers.make_http_request(url_with_port)
 
     @staticmethod
     def read_file2(file_path):

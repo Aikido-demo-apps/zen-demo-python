@@ -229,6 +229,7 @@ class BlockingErrorTests(unittest.TestCase):
                     "type": "ratelimited",
                     "trigger": "ip",
                     "ip": "192.0.2.1",
+                    "retry_after_seconds": None,
                 },
                 429,
             ),
@@ -275,10 +276,17 @@ class BlockingErrorTests(unittest.TestCase):
         def view_error():
             abort(404)
 
-        response = app.test_client().get("/http-error")
+        client = app.test_client()
+        response = client.get("/http-error")
         response.close()
         self.assertIsNone(requests[0]())
         self.assertEqual(response.status_code, 404)
+
+        response = client.post("/")
+        response.close()
+        self.assertEqual(response.status_code, 405)
+        self.assertIn("GET", response.allow)
+        self.assertIsNone(requests[1]())
 
     def test_missing_pet_remains_404(self):
         with patch.object(DatabaseHelper, "get_db_connection") as connection:

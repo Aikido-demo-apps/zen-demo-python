@@ -46,6 +46,8 @@ def create_app(test_config=None):
     # QA expects 500 for Zen blocks and 400 for other server errors.
     @app.errorhandler(HTTPException)
     def handle_http_exception(error):
+        if request.routing_exception is error:
+            request.routing_exception = None
         if original_exception := getattr(error, "original_exception", None):
             error.description = str(original_exception)
         if error.code >= 500:
